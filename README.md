@@ -1,6 +1,6 @@
 # Mon tome de Médine
 
-Site personnel pour apprendre l'arabe avec le tome 1 de Médine : arbres de grammaire, leçons, vocabulaire, verbes, pays, corps humain et révision.
+Site personnel pour apprendre l'arabe avec le tome 1 de Médine : arbres de grammaire, tajwid, leçons, vocabulaire, verbes, pays, corps humain et révision.
 
 ## Fichiers
 

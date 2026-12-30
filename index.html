@@ -6,7 +6,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700&family=Figtree:wght@400;600&family=Noto+Naskh+Arabic:wght@500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1710);--ink:light-dark(#211c12,#fbf3df);--mut:light-dark(#655c48,#cbbf9f);--field:light-dark(#ffc526,#5a4104);--fink:light-dark(#211c12,#fff6dc);--card:light-dark(#fff,#2a2418);--line:light-dark(#e6dcc3,#4b412b);--soft:light-dark(#fff5d6,#2c2515);--or:light-dark(#c24e00,#ff9a4d);--orb:#e8701a;--nom:light-dark(#2c7a2f,#8fd68b);--verbe:light-dark(#c24e00,#ffa35c);--part:light-dark(#1d5fb0,#8ec1ff);--mot:light-dark(#211c12,#fff1c4)}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1b1710);--ink:light-dark(#211c12,#fbf3df);--mut:light-dark(#655c48,#cbbf9f);--field:light-dark(#ffc526,#5a4104);--fink:light-dark(#211c12,#fff6dc);--card:light-dark(#fff,#2a2418);--tj:light-dark(#0a6b60,#74d9c8);--line:light-dark(#e6dcc3,#4b412b);--soft:light-dark(#fff5d6,#2c2515);--or:light-dark(#c24e00,#ff9a4d);--orb:#e8701a;--nom:light-dark(#2c7a2f,#8fd68b);--verbe:light-dark(#c24e00,#ffa35c);--part:light-dark(#1d5fb0,#8ec1ff);--mot:light-dark(#211c12,#fff1c4)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}html{scroll-padding-top:72px}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
@@ -16,7 +16,7 @@ h1,h2,h3{font-family:"Baloo 2",Figtree,sans-serif;line-height:1.1;margin:0}h1{fo
 button,select,input{font:inherit;color:inherit;min-height:44px;border-radius:9px;border:1px solid var(--line);background:var(--card);padding:8px 14px}button,select{cursor:pointer}
 :focus-visible{outline:3px solid var(--part);outline-offset:2px}:focus:not(:focus-visible){outline:0}
 .go,.row [aria-pressed=true]{background:#211c12;border-color:#211c12;color:#fff}:root .go{border-color:var(--orb)}
-.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mut{color:var(--mut)}.small{font-size:14px}.nom{--c:var(--nom)}.verbe{--c:var(--verbe)}.part{--c:var(--part)}.mot{--c:var(--mot)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.mut{color:var(--mut)}.small{font-size:14px}.nom{--c:var(--nom)}.verbe{--c:var(--verbe)}.part{--c:var(--part)}.mot{--c:var(--mot)}.tj{--c:var(--tj)}.hl{color:light-dark(#c8000e,#ff8d8d)}.tjq{display:grid;gap:16px;justify-items:center;text-align:center;background:var(--soft);border-radius:14px;padding:22px 16px}.tjq .gros{font-size:44px}.tjq .choix{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}.tjq .bon{background:#1d7a3a;color:#fff}.tjq .faux{background:#b3000c;color:#fff}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
@@ -89,7 +89,7 @@ const ls={get(k,d){try{return JSON.parse(localStorage.getItem('medine-'+k))??d}c
 let D=[],opt={voy:true,tra:true,...ls.get('opt',{})},niv=ls.get('niv',{}),f={l:'',t:'',n:'',g:'',s:''},rev={l:'',c:'',n:'',sens:'arfr',mode:'cartes'},jeu=null
 const K=k=>D.filter(x=>x.k===k),N=id=>D.find(x=>x.k==='noeud'&&x.id===id),P=id=>D.find(x=>x.k==='partie'&&x.id===id),M=id=>D.find(x=>(x.k==='mot'||x.k==='verbe')&&x.id===id)
 const cartes=()=>D.filter(x=>x.k==='mot'||x.k==='verbe')
-const vo=s=>esc(opt.voy?s:nu(s)),ar=(s,c='')=>`<span class="ar ${c}" lang="ar">${vo(s)}</span>`
+const hl=s=>s.replace(/\{([^{}]*)\}/g,'<span class="hl">$1</span>'),vo=s=>esc(opt.voy?s:nu(s)),ar=(s,c='')=>`<span class="ar ${c}" lang="ar">${hl(vo(s))}</span>`,arv=(s,c='')=>`<span class="ar ${c}" lang="ar">${hl(esc(s))}</span>`
 const mix=s=>esc(s).replace(/[؀-ۿ]+(?:،? [؀-ۿ]+)*/g,m=>`<span class="ar" lang="ar" style="display:inline;font-size:1.3em;line-height:1">${m}</span>`)
 const pl=(n,s,p=s+'s')=>`${n} ${n>1?p:s}`
 const enf=x=>x.c?x.c.map(N):D.filter(y=>y.k==='noeud'&&y.parent===x.id)
@@ -112,7 +112,7 @@ const tabl=t=>`<div class="tbl" tabindex="0" role="region" aria-label="Tableau">
 const detail=x=>`${x.def_ar||x.def_fr?`<div class="def">${x.def_ar?ar(x.def_ar):''}<p>${mix(x.def_fr)}</p></div>`:''}
 ${x.regles?`<ul class="regles">${x.regles.map(g=>`<li>${mix(g)}</li>`).join('')}</ul>`:''}${x.tab?tabl(x.tab):''}${x.eq?`<div class="al">${x.eq.map(e=>`${ar(e[0])}<p>${esc(e[1])}</p>`).join('')}</div>`:''}
 ${x.pt?`<div><h3 style="text-align:center;margin-bottom:10px">${esc(x.pt_t)}${x.pt_ar?'<br>'+ar(x.pt_ar):''}</h3><div class="pts">${x.pt.map(p=>`<div>${ar(p[0])}<span>${esc(p[1])}</span></div>`).join('')}</div></div>`:''}
-${x.ex?`<div class="exs"><h3>${esc(x.ex_t||'Exemples')}</h3>${x.ex.map(e=>`<div><span>${esc(e[1])}${e[2]&&/[a-zà-ÿ]/i.test(e[2])?`<br><span class="small mut">${mix(e[2])}</span>`:''}</span>${ar(e[0])}${e[2]&&!/[a-zà-ÿ]/i.test(e[2])?ar(e[2],'an'):''}</div>`).join('')}</div>`:''}
+${x.ex?`<div class="exs"><h3>${esc(x.ex_t||'Exemples')}</h3>${x.ex.map(e=>`<div><span>${esc(e[1])}${e[2]&&/[a-zà-ÿ]/i.test(e[2])?`<br><span class="small mut">${mix(e[2])}</span>`:''}</span>${x.fam==='tj'?arv(e[0]):ar(e[0])}${e[2]&&!/[a-zà-ÿ]/i.test(e[2])?ar(e[2],'an'):''}</div>`).join('')}</div>`:''}${x.med?`<div class="exs"><h3>Dans tes leçons de Médine</h3>${x.med.map(e=>`<div><span>${mix(e[1])}</span>${arv(e[0])}</div>`).join('')}</div>`:''}
 ${x.an?`<div><h3 style="margin-bottom:10px">Analyse mot à mot</h3><div class="ana">${x.an.map(a=>`<div><b class="ar" lang="ar">${vo(a[0])}</b>${ar(a[1])}<span>${esc(a[2])}</span></div>`).join('')}</div></div>`:''}
 ${x.alerte?`<div class="al"><span class="ar" lang="ar">${esc(x.alerte[3])} = ${esc(x.alerte[0].replace('ـ',''))}<b>${esc(x.alerte[1])}</b>${esc(x.alerte[2])}</span><p>Certaines lettres se prononcent mais ne s'écrivent pas : ici, le « a » est long.</p></div>`:''}
 ${x.lettres?`<div><h3 style="margin-bottom:12px">Les 14 lettres</h3><div class="lettres">${x.lettres.map(l=>`<div><b class="ar" lang="ar">${l[0]}</b>${ar(l[1])}<span>${esc(l[2])}</span></div>`).join('')}</div></div>`:''}${x.note?`<p>${mix(x.note)}</p>`:''}${x.corr?`<p class="small mut">Note : ${mix(x.corr)}</p>`:''}`
@@ -167,6 +167,8 @@ arbre:()=>head('Suivre les cours dans l’ordre','Chaque ligne correspond à un 
 lecons:()=>head('Les leçons','Dans l’ordre de tes PDF.')+parties(),
 grammaire(){const ch=K('chapitre'),a=ch.map((c,i)=>[c,i]).filter(([c,i])=>f.g===''||+f.g===i).map(([c])=>[c,c.ids.map(N).filter(x=>f.s===''||!!x.comp===(f.s==='c'))]).filter(c=>c[1].length),n=a.reduce((t,c)=>t+c[1].length,0)
  return head('Grammaire, '+ar('النَّحْوُ'),`${pl(n,'règle')}. Touche une règle pour l’agrandir.`)+`<div class="row">${sel('fg','Chapitre',f.g,[['','Tous les chapitres'],...ch.map((c,i)=>[String(i),c.titre])])}${sel('fs','Origine',f.s,[['','Cours et compléments'],['p','Vues dans tes PDF'],['c','Compléments']])}</div><p class="small mut" style="margin-top:14px">Les règles marquées « Complément » ne sont pas expliquées dans tes PDF. Elles ont été ajoutées pour comprendre les phrases que tu y lis.</p>`+(a.length?a.map(([c,x])=>`<section class="sec"><div class="chap"><h2>${esc(c.titre)}</h2>${ar(c.ar)}</div><div>${x.map(y=>`<button class="gl ${y.fam}" data-regle="${y.id}"><div><b>${esc(y.fr)}</b>${y.comp?'<span class="tag">Complément</span>':''}<p>${mix(y.def_fr)}</p></div>${ar(y.ar)}</button>`).join('')}</div></section>`).join(''):'<p style="margin-top:24px">Aucune règle ne correspond à ces filtres.</p>')},
+tajwid(){const t=K('arbre').find(a=>a.titre==='Le tajwid'),Z=K('tquiz')
+ return head('Tajwid, '+ar('التَّجْوِيدُ'),'Les règles pour bien réciter le Coran, d’après ton document « Basic Tajweed » (lecture de Hafs selon ʿAsim). Touche une case ou une règle pour l’agrandir.')+`<p class="small mut">Ces règles se travaillent à l’oral avec un enseignant. Dans les exemples, les lettres en rouge sont celles à regarder, comme dans ton document. Les exemples « Dans tes leçons de Médine » ont été ajoutés pour relier le tajwid à tes cours.</p><section class="sec">${arbre(t.x)}</section>`+K('tchap').map(c=>`<section class="sec"><div class="chap"><h2>${esc(c.titre)}</h2>${ar(c.ar)}</div>${c.x?arbre(c.x):''}<div>${c.ids.map(N).map(y=>`<button class="gl ${y.fam}" data-regle="${y.id}"><div><b>${esc(y.fr)}</b><p>${mix(y.def_fr)}</p></div>${ar(y.ar)}</button>`).join('')}</div></section>`).join('')+`<section class="sec"><h2>Entraîne-toi : quelle règle ?</h2><p class="mut">Choisis une série. Regarde les lettres en rouge et trouve la règle.</p><div class="row" style="margin:14px 0 20px">${Z.map((z,i)=>`<button data-tqg="${i}" aria-pressed="${!!tq&&tq.g===i}">${mix(z.titre)}</button>`).join('')}</div>${tq?tquiz():''}</section>`},
 vocabulaire(){const a=K('mot').filter(x=>(!f.l||x.l===f.l)&&(!f.t||x.theme===f.t)&&okN(x,f.n));return head('Vocabulaire',pl(a.length,'mot')+'. Touche une ligne pour l’agrandir.')+`<div class="row" style="margin-bottom:24px">${sel('fl','Leçon',f.l,oL())}${sel('ft','Thème',f.t,[['','Tous les thèmes'],...oT()])}${sel('fn','Niveau',f.n,oN)}</div>`+(tabs(a)||'<p>Aucun mot ne correspond à ces filtres.</p>')},
 verbes:()=>head('Verbes','Passé, présent, ordre et nom d’action, comme dans le tableau du cours.')+tab(K('verbe'),'verbe'),
 pays:()=>cat('Pays','Pays','بَلَدٌ','Pas encore de pays',carteS),
@@ -187,7 +189,12 @@ const partie=()=>{const x=jeu.p[jeu.i],[A,Z]=champ()
  if(rev.mode==='quiz')return `<div class="rev">${t}<div class="carte">${face(x,A)}</div><div class="choix">${jeu.ch.map(y=>`<button data-rep="${esc(y.id)}" ${jeu.rep?'disabled':''} class="${jeu.rep?(y===x?'bon':y.id===jeu.rep?'faux':''):''}">${face(y,Z)}</button>`).join('')}</div>${jeu.rep?`<p>${jeu.rep===x.id?'Bonne réponse.':'La bonne réponse est en vert.'}</p><button class="go" data-suiv>Continuer</button>`:''}</div>`
  return `<div class="rev">${t}<button class="carte" data-tourne>${face(x,A)}${jeu.vu?face(x,Z):'<span class="small">Toucher pour voir la réponse</span>'}</button>${jeu.vu?`<div class="row"><button data-note="1">À revoir</button><button class="go" data-note="2">Je le savais</button>${ecoute(x.ar)}</div>`:''}</div>`}
 
-const PAGES=[['arbre','L’arbre'],['lecons','Leçons'],['grammaire','Grammaire'],['vocabulaire','Vocabulaire'],['verbes','Verbes'],['pays','Pays'],['corps','Corps humain'],['reviser','Réviser']]
+let tq=null
+const tqNew=g=>{tq={g,o:mel(K('tquiz')[g].q).slice(0,10),i:0,rep:null,ok:0}}
+function tquiz(){const z=K('tquiz')[tq.g],x=tq.o[tq.i],lab=id=>z.choix.find(c=>c[0]===id)[1]
+ if(!x)return `<div class="tjq"><b>Série terminée : ${tq.ok} sur ${tq.o.length}.</b><button class="go" data-tqg="${tq.g}">Recommencer</button></div>`
+ return `<div class="tjq"><span class="mut">Question ${tq.i+1} sur ${tq.o.length}</span><div class="gros">${arv(x[0])}</div><div class="choix">${z.choix.map(([id,l])=>`<button data-tqr="${id}" ${tq.rep?'disabled':''} class="${tq.rep?(id===x[1]?'bon':id===tq.rep?'faux':''):''}">${mix(l)}</button>`).join('')}</div>${tq.rep?`<p>${tq.rep===x[1]?'Bonne réponse.':'La bonne réponse est : '+mix(lab(x[1]))+'.'} ${mix(x[2])}</p><button class="go" data-tqs>Question suivante</button>`:''}</div>`}
+const PAGES=[['arbre','L’arbre'],['lecons','Leçons'],['grammaire','Grammaire'],['tajwid','Tajwid'],['vocabulaire','Vocabulaire'],['verbes','Verbes'],['pays','Pays'],['corps','Corps humain'],['reviser','Réviser']]
 const page=()=>location.hash.slice(1)||'arbre'
 function rendre(){const h=page(),q=$('#q').value.trim(),p=P(h.replace(/^lecon-/,'')),lec=h.startsWith('lecon-')&&p,c=lec?'lecons':V[h]?h:'arbre'
  $('#nav').innerHTML=PAGES.map(a=>`<a href="#${a[0]}"${a[0]===c&&!q?' aria-current="page"':''}>${a[1]}</a>`).join('')
@@ -220,8 +227,8 @@ document.addEventListener('click',e=>{if(e.target===dlg)return dlg.close();const
  else if('tourne'in s)jeu.vu=!jeu.vu
  else if(s.note){const x=jeu.p[jeu.i];noter(x.id,+s.note);s.note==='2'?jeu.ok++:jeu.rate.push(x);jeu.i++;tour()}
  else if(s.rep){const x=jeu.p[jeu.i];jeu.rep=s.rep;if(s.rep===x.id)jeu.ok++;else{jeu.rate.push(x);noter(x.id,1)}}
- else if('suiv'in s){jeu.i++;tour()}else return
- rendre();main.querySelector('[data-suiv],[data-note="2"],[data-tourne],.go')?.focus({preventScroll:true})})
+ else if('suiv'in s){jeu.i++;tour()}else if(s.tqg){tqNew(+s.tqg)}else if(s.tqr){tq.rep=s.tqr;if(s.tqr===tq.o[tq.i][1])tq.ok++}else if('tqs'in s){tq.i++;tq.rep=null}else return
+ rendre();(main.querySelector('[data-tqs]')||main.querySelector('[data-tqr]:not([disabled]),[data-suiv],[data-note="2"],[data-tourne],.go'))?.focus({preventScroll:true})})
 main.addEventListener('change',e=>{const i=e.target.id,v=e.target.value,F={fl:'l',ft:'t',fn:'n',fg:'g',fs:'s'},R={rl:'l',rc:'c',rn:'n',rs:'sens',rm:'mode'};if(F[i])f[F[i]]=v;else if(R[i])rev[R[i]]=v;else return;rendre();$('#'+i)?.focus()})
 $('#q').addEventListener('input',()=>D.length&&rendre())
 for(const k of['voy','tra'])$('#'+k).onclick=()=>{opt[k]=!opt[k];ls.set('opt',opt);if(D.length)rendre()}
